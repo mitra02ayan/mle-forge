@@ -1,0 +1,19 @@
+"""The partition function keeps running over padding."""
+
+import torch
+
+
+def crf_nll(emissions, transitions, start, end, tags, mask):
+    B, T, S = emissions.shape
+    rows = torch.arange(B)
+    tags = tags.where(mask, 0)
+    alpha = start + emissions[:, 0]
+    score = start[tags[:, 0]] + emissions[rows, 0, tags[:, 0]]
+    for t in range(1, T):
+        step = (alpha[:, :, None] + transitions).logsumexp(1) + emissions[:, t]
+        alpha = step
+        gain = transitions[tags[:, t - 1], tags[:, t]] + emissions[rows, t, tags[:, t]]
+        score = score + gain * mask[:, t]
+    last = tags[rows, mask.sum(1) - 1]
+    log_z = (alpha + end).logsumexp(1)
+    return (log_z - score - end[last]).mean()

@@ -1,0 +1,303 @@
+[
+  {
+    "task": "bit_exact_resume",
+    "sound": true,
+    "problems": [],
+    "grader_runs": 21,
+    "checks": [
+      "check_losses_bit_identical",
+      "check_final_state_identical",
+      "check_snapshot_is_frozen"
+    ],
+    "kills": {
+      "aliased_tensors": [
+        "check_snapshot_is_frozen"
+      ],
+      "forgets_ema": [
+        "check_final_state_identical"
+      ],
+      "forgets_sampler": [
+        "check_final_state_identical",
+        "check_losses_bit_identical"
+      ],
+      "forgets_scheduler": [
+        "check_final_state_identical",
+        "check_losses_bit_identical"
+      ],
+      "forgets_torch_rng": [
+        "check_final_state_identical",
+        "check_losses_bit_identical"
+      ]
+    },
+    "checks_without_a_kill": []
+  },
+  {
+    "task": "bounded_memory_topk",
+    "sound": true,
+    "problems": [],
+    "grader_runs": 21,
+    "checks": [
+      "check_exact",
+      "check_ties_prefer_low_index",
+      "check_best_match_at_the_end",
+      "check_k_equals_n",
+      "check_memory_budget"
+    ],
+    "kills": {
+      "budget_ignores_candidates": [
+        "check_memory_budget"
+      ],
+      "drops_last_chunk": [
+        "check_best_match_at_the_end",
+        "check_exact"
+      ],
+      "full_matrix": [
+        "check_memory_budget"
+      ],
+      "local_indices": [
+        "check_best_match_at_the_end",
+        "check_exact",
+        "check_ties_prefer_low_index"
+      ],
+      "ties_to_higher_index": [
+        "check_ties_prefer_low_index"
+      ]
+    },
+    "checks_without_a_kill": [
+      "check_k_equals_n"
+    ]
+  },
+  {
+    "task": "continuous_batching",
+    "sound": true,
+    "problems": [],
+    "grader_runs": 21,
+    "checks": [
+      "check_outputs_match",
+      "check_finish_at_prefill",
+      "check_decode_steps",
+      "check_protocol",
+      "check_no_requests"
+    ],
+    "kills": {
+      "drops_eos": [
+        "check_finish_at_prefill",
+        "check_outputs_match"
+      ],
+      "ignores_eos_at_prefill": [
+        "check_decode_steps",
+        "check_finish_at_prefill",
+        "check_outputs_match"
+      ],
+      "never_frees": [
+        "check_decode_steps",
+        "check_finish_at_prefill",
+        "check_outputs_match",
+        "check_protocol"
+      ],
+      "one_admission_per_slot": [
+        "check_finish_at_prefill"
+      ],
+      "static_batching": [
+        "check_decode_steps"
+      ]
+    },
+    "checks_without_a_kill": [
+      "check_no_requests"
+    ]
+  },
+  {
+    "task": "kv_cache_attention",
+    "sound": true,
+    "problems": [],
+    "grader_runs": 21,
+    "checks": [
+      "check_full_sequence",
+      "check_token_by_token",
+      "check_uneven_chunks",
+      "check_step_cost",
+      "check_cache_is_reusable"
+    ],
+    "kills": {
+      "no_mask_in_chunk": [
+        "check_cache_is_reusable",
+        "check_uneven_chunks"
+      ],
+      "positions_restart": [
+        "check_cache_is_reusable",
+        "check_token_by_token",
+        "check_uneven_chunks"
+      ],
+      "recompute_prefix": [
+        "check_step_cost"
+      ],
+      "shared_buffer": [
+        "check_cache_is_reusable"
+      ],
+      "unscaled_scores": [
+        "check_cache_is_reusable",
+        "check_full_sequence",
+        "check_token_by_token",
+        "check_uneven_chunks"
+      ]
+    },
+    "checks_without_a_kill": []
+  },
+  {
+    "task": "point_in_time_features",
+    "sound": true,
+    "problems": [],
+    "grader_runs": 24,
+    "checks": [
+      "check_counts_and_sums",
+      "check_days_since_last",
+      "check_future_is_invisible",
+      "check_index_and_inputs"
+    ],
+    "kills": {
+      "dedupes_before_cutoff": [
+        "check_counts_and_sums",
+        "check_days_since_last",
+        "check_future_is_invisible"
+      ],
+      "ignores_entity_moves": [
+        "check_counts_and_sums",
+        "check_days_since_last"
+      ],
+      "ignores_ingestion_time": [
+        "check_counts_and_sums",
+        "check_days_since_last",
+        "check_future_is_invisible"
+      ],
+      "inclusive_window": [
+        "check_counts_and_sums"
+      ],
+      "loses_label_index": [
+        "check_index_and_inputs"
+      ],
+      "window_limits_recency": [
+        "check_days_since_last"
+      ]
+    },
+    "checks_without_a_kill": []
+  },
+  {
+    "task": "speculative_sampling",
+    "sound": true,
+    "problems": [],
+    "grader_runs": 24,
+    "checks": [
+      "check_distribution",
+      "check_distribution_with_zeros",
+      "check_acceptance_rate",
+      "check_identical_models",
+      "check_uses_only_the_generator"
+    ],
+    "kills": {
+      "absolute_residual": [
+        "check_distribution",
+        "check_distribution_with_zeros"
+      ],
+      "accepts_if_target_likes_it": [
+        "check_acceptance_rate",
+        "check_distribution",
+        "check_distribution_with_zeros",
+        "check_identical_models"
+      ],
+      "ignores_order": [
+        "check_acceptance_rate",
+        "check_distribution",
+        "check_distribution_with_zeros"
+      ],
+      "never_accepts": [
+        "check_acceptance_rate",
+        "check_identical_models"
+      ],
+      "resamples_from_target": [
+        "check_distribution",
+        "check_distribution_with_zeros"
+      ],
+      "uses_global_rng": [
+        "check_uses_only_the_generator"
+      ]
+    },
+    "checks_without_a_kill": []
+  },
+  {
+    "task": "stable_crf_loss",
+    "sound": true,
+    "problems": [],
+    "grader_runs": 24,
+    "checks": [
+      "check_matches_enumeration",
+      "check_gradients_match",
+      "check_padding_is_inert",
+      "check_extreme_float32",
+      "check_large_but_exact"
+    ],
+    "kills": {
+      "clamped_exponentials": [
+        "check_large_but_exact"
+      ],
+      "end_at_last_column": [
+        "check_gradients_match",
+        "check_large_but_exact",
+        "check_matches_enumeration"
+      ],
+      "forward_ignores_mask": [
+        "check_gradients_match",
+        "check_large_but_exact",
+        "check_matches_enumeration",
+        "check_padding_is_inert"
+      ],
+      "rescaled_probabilities": [
+        "check_extreme_float32"
+      ],
+      "sum_over_batch": [
+        "check_gradients_match",
+        "check_large_but_exact",
+        "check_matches_enumeration"
+      ],
+      "transposed_transitions": [
+        "check_gradients_match",
+        "check_large_but_exact",
+        "check_matches_enumeration"
+      ]
+    },
+    "checks_without_a_kill": []
+  },
+  {
+    "task": "token_weighted_accumulation",
+    "sound": true,
+    "problems": [],
+    "grader_runs": 21,
+    "checks": [
+      "check_uneven_label_counts",
+      "check_clipping",
+      "check_empty_micro_batch",
+      "check_stale_gradients",
+      "check_micro_batches_stay_separate"
+    ],
+    "kills": {
+      "clips_each_micro_batch": [
+        "check_clipping"
+      ],
+      "concatenates": [
+        "check_micro_batches_stay_separate"
+      ],
+      "keeps_stale_gradients": [
+        "check_stale_gradients"
+      ],
+      "no_clipping": [
+        "check_clipping"
+      ],
+      "weights_by_rows": [
+        "check_clipping",
+        "check_empty_micro_batch",
+        "check_stale_gradients",
+        "check_uneven_label_counts"
+      ]
+    },
+    "checks_without_a_kill": []
+  }
+]

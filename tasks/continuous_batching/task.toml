@@ -1,0 +1,3 @@
+title = "Continuous batching scheduler for LLM serving"
+skills = ["inference systems", "throughput"]
+timeout = 120

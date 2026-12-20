@@ -1,0 +1,3 @@
+title = "Speculative sampling that preserves the target distribution"
+skills = ["inference", "statistical validation"]
+timeout = 120

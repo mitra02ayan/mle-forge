@@ -1,0 +1,23 @@
+"""Accepts with probability p instead of p / q."""
+
+import torch
+
+
+def verify(p, q, draft, generator):
+    N, K = draft.shape
+    rows = torch.arange(N)
+    p_tok = p[:, :K].gather(-1, draft[..., None]).squeeze(-1)
+    u = torch.rand(N, K, generator=generator, dtype=p.dtype)
+    accepted = (u < p_tok).long().cumprod(1).sum(1)
+
+    # Rejected rows sample from the leftover mass max(p - q, 0); full rows sample from p.
+    padded = torch.cat((q, torch.zeros_like(p[:, :1])), 1)
+    target = p[rows, accepted]
+    residual = (target - padded[rows, accepted]).clamp(min=0)
+    empty = residual.sum(-1, keepdim=True) <= 0
+    residual = torch.where(empty, target, residual)
+    extra = torch.multinomial(residual, 1, generator=generator).squeeze(1)
+
+    tokens = torch.cat((draft, draft[:, :1]), 1)
+    tokens[rows, accepted] = extra
+    return tokens, accepted + 1

@@ -1,0 +1,3 @@
+title = "Checkpointing that resumes a training run bit for bit"
+skills = ["training infrastructure", "reproducibility"]
+timeout = 120

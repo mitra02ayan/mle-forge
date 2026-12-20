@@ -1,0 +1,3 @@
+title = "Exact top-k retrieval under a hard memory budget"
+skills = ["memory optimization", "numerical methods"]
+timeout = 120

@@ -1,0 +1,53 @@
+{
+  "environment": {
+    "machine": "x86_64",
+    "system": "Linux",
+    "torch": "2.16.0+cu132",
+    "threads": 2
+  },
+  "inference": {
+    "requests": 64,
+    "new_tokens": 2134,
+    "methods": {
+      "naive": {
+        "tokens_per_second": 642.1,
+        "identical_requests": "64/64"
+      },
+      "kv_cache": {
+        "tokens_per_second": 1037.1,
+        "identical_requests": "64/64"
+      },
+      "static_batching_8": {
+        "tokens_per_second": 2140.0,
+        "identical_requests": "64/64",
+        "decode_steps": 693,
+        "occupancy": 0.373
+      },
+      "continuous_batching_8": {
+        "tokens_per_second": 4610.9,
+        "identical_requests": "64/64",
+        "decode_steps": 290,
+        "occupancy": 0.892
+      },
+      "speculative_k4": {
+        "tokens_per_second": 1427.8,
+        "identical_requests": "64/64",
+        "target_calls": 542,
+        "target_calls_without_draft": 2134,
+        "mean_accept_rate": 0.895
+      }
+    }
+  },
+  "training_memory": {
+    "checkpointing_off": {
+      "peak_mb_above_model": 2428.9,
+      "seconds_per_step": 2.222,
+      "grad_norm": 5.2993296181356975
+    },
+    "checkpointing_on": {
+      "peak_mb_above_model": 888.5,
+      "seconds_per_step": 2.822,
+      "grad_norm": 5.2993296181356975
+    }
+  }
+}

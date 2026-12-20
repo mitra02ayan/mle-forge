@@ -1,0 +1,3 @@
+title = "Gradient accumulation that matches the full batch"
+skills = ["training pipelines", "debugging"]
+timeout = 120

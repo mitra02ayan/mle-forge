@@ -1,0 +1,3 @@
+title = "Incremental attention with rotary positions and a KV cache"
+skills = ["model components", "inference"]
+timeout = 120
