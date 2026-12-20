@@ -62,6 +62,8 @@ def solve(
         "agent": agent,
         "trial": trial,
         "status": status,
+        # A crash, a missing login or a usage limit says nothing about the agent's skill.
+        "valid": not status.startswith("exit"),
         "passed": all(g.passed for g in grades),
         "failed_checks": sorted({c for g in grades for c in g.failed}),
         "error": next((g.error for g in grades if g.error), None),
@@ -74,9 +76,17 @@ def solve(
     return row
 
 
+def valid_runs(runs: Path) -> list[dict]:
+    """Runs where the agent finished or timed out. Agent crashes are not attempts."""
+    if not runs.exists():
+        return []
+    rows = [json.loads(line) for line in runs.read_text().splitlines()]
+    return [r for r in rows if not r["status"].startswith("exit")]
+
+
 def summarize(runs: Path) -> str:
     """Markdown table of pass rates per agent and task."""
-    rows = [json.loads(line) for line in runs.read_text().splitlines()]
+    rows = valid_runs(runs)
     groups: dict[tuple[str, str], list[dict]] = {}
     for r in rows:
         groups.setdefault((r["agent"], r["task"]), []).append(r)

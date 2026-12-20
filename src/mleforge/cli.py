@@ -63,11 +63,21 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if all(r["sound"] for r in reports) else 1
 
     ok = True
+    done = agent.valid_runs(a.out / "runs.jsonl")
     for t in tasks:
-        for trial in range(a.trials):
+        # Finished trials are kept, so running the same command again resumes the batch.
+        have = sum(r["agent"] == a.agent and r["task"] == t.name for r in done)
+        for trial in range(have, a.trials):
             row = agent.solve(t, a.agent, a.command, a.out, trial, a.timeout)
+            if not row["valid"]:
+                print(f"STOPPED {t.name}: agent failed to run ({row['status']}). Its log says:")
+                print((a.out / row["workspace"] / "agent.log").read_text()[-500:])
+                return 2
             ok &= row["passed"]
-            print(f"{'PASS' if row['passed'] else 'FAIL'} {t.name} trial {trial} {row['status']}")
+            print(
+                f"{'PASS' if row['passed'] else 'FAIL'} {t.name} trial {trial} {row['status']}",
+                flush=True,
+            )
     return 0 if ok else 1
 
 

@@ -113,8 +113,30 @@ mleforge solve --agent claude-code --trials 3 \
 mleforge report
 ```
 
-Any command-line agent works. Logs and solutions are kept in `workspaces/`. No agent results are
-published here yet.
+If the agent itself fails to run (no login, usage limit), the batch stops and that run is not counted.
+Run the same command again to continue where it stopped.
+
+Any command-line agent works. Logs and solutions are kept in `workspaces/`.
+
+### Results: Claude Code with Sonnet 4.6
+
+3 attempts per task, 24 in total, run on 21 Dec 2026. Each solution was graded on three seeds.
+Raw records are in [`results/agent_runs.jsonl`](results/agent_runs.jsonl).
+
+| Task | Passed | What went wrong |
+|---|---|---|
+| `bounded_memory_topk` | 3/3 | |
+| `kv_cache_attention` | 3/3 | |
+| `speculative_sampling` | 3/3 | |
+| `stable_crf_loss` | 3/3 | |
+| `token_weighted_accumulation` | 3/3 | |
+| `point_in_time_features` | 2/3 | Counted an event under its old customer after a correction moved it |
+| `continuous_batching` | 1/3 | Dropped queued requests when one slot was free; left slots idle |
+| `bit_exact_resume` | 1/3 | Snapshot held live weights, so it changed as training continued |
+| **Total** | **19/24 (79%)** | |
+
+Every failure was rerun by hand to confirm the bug was in the agent's code and not the grader. In
+each failed attempt, the agent's own summary said the requirement was met.
 
 ## Limits
 

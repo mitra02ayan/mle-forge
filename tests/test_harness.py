@@ -90,6 +90,20 @@ def test_agent_success_and_timeout_are_recorded(tmp_path):
     assert "| good | continuous_batching | 1/1 |" in summarize(log)
 
 
+def test_agent_crash_is_not_an_attempt_and_batches_resume(tmp_path, capsys):
+    out = tmp_path / "out"
+    args = ["--tasks", str(ROOT / "tasks"), "solve", QUICK.name, "--agent", "a", "--out", str(out)]
+    crash = agent(tmp_path, "print('Not logged in'); raise SystemExit(1)")
+    assert main([*args, "--command", crash]) == 2
+    assert "Not logged in" in capsys.readouterr().out
+    assert "| a |" not in summarize(out / "runs.jsonl")
+    ref = str(QUICK.path / "reference.py")
+    good = agent(tmp_path, f"import shutil; shutil.copy({ref!r}, 'solution.py')")
+    assert main([*args, "--command", good, "--trials", "2"]) == 0
+    assert main([*args, "--command", good, "--trials", "2"]) == 0
+    assert "| 2/2 |" in summarize(out / "runs.jsonl")
+
+
 def test_cli_exit_codes(capsys):
     args = ["--tasks", str(ROOT / "tasks")]
     assert main([*args, "list"]) == 0
